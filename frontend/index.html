@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Meeting Notes Generator</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="theme-dark">
+    <div class="ambient" aria-hidden="true"></div>
+
+    <nav class="topbar" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="AI Meeting Notes Generator home">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span>Meeting Notes</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <span id="themeIcon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="shell" id="top">
+      <section class="hero reveal" aria-labelledby="app-title">
+        <div class="hero-copy">
+          <p class="eyebrow">AI workspace assistant</p>
+          <h1 id="app-title">AI Meeting Notes Generator</h1>
+          <p class="hero-subtitle">
+            Turn raw transcripts into crisp summaries, owned action items, confirmed decisions, and ready-to-send follow-up emails.
+          </p>
+          <div class="hero-actions" aria-label="Quick actions">
+            <a class="ghost-link" href="#workspace">Start generating</a>
+            <button class="text-button" type="button" id="heroSampleButton">Load sample</button>
+          </div>
+        </div>
+
+        <div class="floating-stack" aria-hidden="true">
+          <div class="float-card card-one">
+            <span class="float-label">Summary</span>
+            <strong>Launch plan aligned</strong>
+            <p>Purpose, owners, and outcomes distilled in seconds.</p>
+          </div>
+          <div class="float-card card-two">
+            <span class="float-label">Actions</span>
+            <strong>3 owners detected</strong>
+            <p>Deadlines stay visible after the call ends.</p>
+          </div>
+          <div class="float-card card-three">
+            <span class="float-label">Email</span>
+            <strong>Ready to send</strong>
+            <p>Professional recap formatted for attendees.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="app-layout" id="workspace">
+        <aside class="history-panel glass-panel reveal" aria-labelledby="historyTitle">
+          <div class="section-heading">
+            <span class="section-kicker">Recent</span>
+            <h2 id="historyTitle">Generations</h2>
+          </div>
+          <div class="history-list" id="historyList">
+            <p class="muted">Generated notes will appear here for quick review.</p>
+          </div>
+        </aside>
+
+        <section class="main-workspace">
+          <form class="composer glass-panel reveal" id="notesForm">
+            <div class="composer-header">
+              <div>
+                <span class="section-kicker">Transcript input</span>
+                <h2>Paste, upload, or draft your meeting transcript</h2>
+              </div>
+              <div class="counter" id="characterCounter">0 characters</div>
+            </div>
+
+            <label class="sr-only" for="transcript">Meeting transcript</label>
+            <textarea
+              id="transcript"
+              name="transcript"
+              rows="10"
+              placeholder="Example: Priya opened the product sync by reviewing the beta launch plan. Arjun agreed to complete the API proxy by Friday. Meera will finish mobile polish by 4 PM. The team decided to ship the MVP first and revisit stretch goals next week."
+              required
+            ></textarea>
+
+            <div class="composer-toolbar">
+              <div class="tool-group transcript-button-group">
+                <button class="secondary-button" type="button" id="sampleButton">Sample</button>
+                <button class="secondary-button" type="button" id="pasteButton">Paste</button>
+                <label class="secondary-button file-button" for="fileInput">Upload TXT</label>
+                <input id="fileInput" class="sr-only" type="file" accept=".txt,.md,text/plain,text/markdown">
+                <button class="generate-button" type="submit" id="generateButton">
+                  <span class="button-glow" aria-hidden="true"></span>
+                  <span class="button-spinner hidden" id="buttonSpinner" aria-hidden="true"></span>
+                  <span id="generateButtonText">Generate Meeting Notes</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <section class="loading-suite hidden" id="loadingPanel" aria-live="polite">
+            <div class="typing-indicator" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <p>Claude is structuring your notes...</p>
+            <div class="skeleton-grid" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </section>
+
+          <section class="alert hidden" id="errorPanel" aria-live="assertive"></section>
+
+          <section class="results-toolbar glass-panel reveal" aria-label="Result actions">
+            <div>
+              <span class="section-kicker">Output dashboard</span>
+              <h2>Meeting intelligence</h2>
+            </div>
+            <div class="tool-group">
+              <button class="secondary-button" type="button" id="copyAllButton" disabled>Copy All</button>
+              <button class="secondary-button" type="button" id="downloadTxtButton" disabled>TXT</button>
+              <button class="secondary-button" type="button" id="downloadMarkdownButton" disabled>Markdown</button>
+            </div>
+          </section>
+
+          <section class="output-grid" id="outputGrid" aria-live="polite">
+            <article class="result-card reveal" data-result-card>
+              <div class="card-heading">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img"><path d="M5 5h14M5 12h14M5 19h8"/></svg>
+                </span>
+                <div>
+                  <h3>Summary</h3>
+                  <p>Purpose, participants, outcomes</p>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="summaryOutput" aria-label="Copy summary" data-tooltip="Copy">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 7V5a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2h-2"/>
+                    <path d="M14 3v5h5"/>
+                    <rect x="4" y="7" width="12" height="14" rx="2"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="summaryOutput" class="result-content empty-state">Your generated summary will land here.</p>
+            </article>
+
+            <article class="result-card reveal" data-result-card>
+              <div class="card-heading">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img"><path d="m5 12 4 4L19 6M5 19h14"/></svg>
+                </span>
+                <div>
+                  <h3>Action Items</h3>
+                  <p>Owners and deadlines</p>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="actionsOutput" aria-label="Copy action items" data-tooltip="Copy">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 7V5a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2h-2"/>
+                    <path d="M14 3v5h5"/>
+                    <rect x="4" y="7" width="12" height="14" rx="2"/>
+                  </svg>
+                </button>
+              </div>
+              <ol id="actionsOutput" class="result-list empty-state-list">
+                <li>Tasks and owners will appear here.</li>
+              </ol>
+            </article>
+
+            <article class="result-card reveal" data-result-card>
+              <div class="card-heading">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img"><path d="M12 3v18M5 8h14M7 16h10"/></svg>
+                </span>
+                <div>
+                  <h3>Decisions</h3>
+                  <p>Confirmed agreements</p>
+                </div>
+                <button class="copy-button" type="button" data-copy-target="decisionsOutput" aria-label="Copy decisions" data-tooltip="Copy">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 7V5a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2h-2"/>
+                    <path d="M14 3v5h5"/>
+                    <rect x="4" y="7" width="12" height="14" rx="2"/>
+                  </svg>
+                </button>
+              </div>
+              <ul id="decisionsOutput" class="result-list empty-state-list">
+                <li>Decisions will appear here.</li>
+              </ul>
+            </article>
+
+            <article class="result-card email-card reveal" data-result-card>
+              <div class="card-heading">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+                </span>
+                <div>
+                  <h3>Follow-up Email</h3>
+                  <p>Subject line and polished body</p>
+                </div>
+                <button class="copy-button" type="button" id="copyEmailButton" disabled aria-label="Copy follow-up email" data-tooltip="Copy">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 7V5a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2h-2"/>
+                    <path d="M14 3v5h5"/>
+                    <rect x="4" y="7" width="12" height="14" rx="2"/>
+                  </svg>
+                </button>
+              </div>
+              <pre id="emailOutput" class="email-output empty-state">Your follow-up email will appear here.</pre>
+            </article>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-label="Notifications"></div>
+
+    <script>
+      const sampleTranscript = `Product Sync - May 8
+
+Participants: Priya (Product Manager), Arjun (Engineering Lead), Meera (Designer), Rohan (QA), Shrutika (Intern).
+
+Priya: Thanks everyone. Today's goal is to finalize the launch plan for the meeting notes beta and confirm ownership for the remaining work.
+Arjun: Engineering can complete the backend proxy by tomorrow afternoon. I will own the Anthropic API integration and make sure the API key stays server-side.
+Meera: The desktop layout is ready. I will finish the mobile polish by Friday at 4 PM and check the 375px viewport.
+Rohan: QA will test sample transcript loading, loading state, API failure handling, and copy-to-clipboard by Monday morning.
+Shrutika: I can write the README, reflection notes, and capture the screenshot once real output is visible.
+Priya: Great. Decision one: we will ship the MVP without stretch goals. Decision two: the first version will use English output only. Decision three: localhost submission is acceptable for this assignment.
+Arjun: If the model returns markdown fences, the client should strip them before JSON.parse.
+Priya: Agreed. Let's meet again Monday at 11 AM for final review.`;
+
+      const state = {
+        latestNotes: null,
+        latestEmail: "",
+        recent: loadRecent()
+      };
+
+      const form = document.querySelector("#notesForm");
+      const transcript = document.querySelector("#transcript");
+      const sampleButton = document.querySelector("#sampleButton");
+      const heroSampleButton = document.querySelector("#heroSampleButton");
+      const pasteButton = document.querySelector("#pasteButton");
+      const fileInput = document.querySelector("#fileInput");
+      const generateButton = document.querySelector("#generateButton");
+      const generateButtonText = document.querySelector("#generateButtonText");
+      const buttonSpinner = document.querySelector("#buttonSpinner");
+      const loadingPanel = document.querySelector("#loadingPanel");
+      const errorPanel = document.querySelector("#errorPanel");
+      const summaryOutput = document.querySelector("#summaryOutput");
+      const actionsOutput = document.querySelector("#actionsOutput");
+      const decisionsOutput = document.querySelector("#decisionsOutput");
+      const emailOutput = document.querySelector("#emailOutput");
+      const copyEmailButton = document.querySelector("#copyEmailButton");
+      const copyAllButton = document.querySelector("#copyAllButton");
+      const downloadTxtButton = document.querySelector("#downloadTxtButton");
+      const downloadMarkdownButton = document.querySelector("#downloadMarkdownButton");
+      const characterCounter = document.querySelector("#characterCounter");
+      const historyList = document.querySelector("#historyList");
+      const toastRegion = document.querySelector("#toastRegion");
+      const themeToggle = document.querySelector("#themeToggle");
+      const themeIcon = document.querySelector("#themeIcon");
+      const themeIcons = {
+        light: `
+          <svg viewBox="0 0 24 24" role="img" focusable="false">
+            <path d="M12 4V2M12 22v-2M4 12H2m20 0h-2M5.64 5.64 4.22 4.22m15.56 15.56-1.42-1.42m0-12.72 1.42-1.42M4.22 19.78l1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/>
+          </svg>
+        `,
+        dark: `
+          <svg viewBox="0 0 24 24" role="img" focusable="false">
+            <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5Z"/>
+          </svg>
+        `
+      };
+
+      initTheme();
+      bindEvents();
+      updateCharacterCount();
+      renderHistory();
+      autoResizeTranscript();
+
+      function bindEvents() {
+        form.addEventListener("submit", handleGenerate);
+        transcript.addEventListener("input", () => {
+          autoResizeTranscript();
+          updateCharacterCount();
+        });
+
+        sampleButton.addEventListener("click", loadSample);
+        heroSampleButton.addEventListener("click", loadSample);
+        pasteButton.addEventListener("click", pasteTranscript);
+        fileInput.addEventListener("change", handleFileUpload);
+        copyEmailButton.addEventListener("click", () => copyText(state.latestEmail, "Follow-up email copied", copyEmailButton));
+        copyAllButton.addEventListener("click", copyAllNotes);
+        downloadTxtButton.addEventListener("click", () => downloadNotes("txt"));
+        downloadMarkdownButton.addEventListener("click", () => downloadNotes("md"));
+        themeToggle.addEventListener("click", toggleTheme);
+
+        document.querySelectorAll("[data-copy-target]").forEach((button) => {
+          button.addEventListener("click", () => copySection(button.dataset.copyTarget, button));
+        });
+
+        document.addEventListener("keydown", (event) => {
+          const isCommand = event.ctrlKey || event.metaKey;
+
+          if (isCommand && event.key === "Enter") {
+            event.preventDefault();
+            form.requestSubmit();
+          }
+
+          if (isCommand && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            transcript.focus();
+          }
+
+          if (event.key === "Escape" && document.activeElement === transcript) {
+            clearTranscript();
+          }
+        });
+      }
+
+      async function handleGenerate(event) {
+        event.preventDefault();
+        const rawTranscript = transcript.value.trim();
+
+        if (!rawTranscript) {
+          showError("Add a transcript first. A few lines are enough to generate useful notes.");
+          transcript.focus();
+          return;
+        }
+
+        setLoading(true);
+        hideError();
+
+        try {
+          const response = await fetch("/api/generate", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json"
+            },
+            body: JSON.stringify({ transcript: rawTranscript })
+          });
+
+          const payload = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(payload.error || "The AI request failed. Please try again.");
+          }
+
+          const notes = parseMeetingNotes(payload.raw);
+          renderNotes(notes);
+          saveRecent(notes, rawTranscript, payload.model);
+          showToast("Meeting notes generated");
+        } catch (error) {
+          showError(error.message || "Something went wrong while generating meeting notes.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function parseMeetingNotes(rawText) {
+        const cleaned = stripCodeFences(String(rawText || "").trim());
+
+        try {
+          const parsed = JSON.parse(cleaned);
+          validateNotes(parsed);
+          return parsed;
+        } catch {
+          throw new Error("The AI returned text that could not be parsed as the required JSON format.");
+        }
+      }
+
+      function stripCodeFences(text) {
+        return text
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+      }
+
+      function validateNotes(notes) {
+        const requiredKeys = ["summary", "actions", "decisions", "email"];
+        const missingKey = requiredKeys.find((key) => !(key in notes));
+
+        if (missingKey) {
+          throw new Error(`Missing required key: ${missingKey}`);
+        }
+
+        if (typeof notes.summary !== "string" || !Array.isArray(notes.actions) || typeof notes.decisions !== "string" || typeof notes.email !== "string") {
+          throw new Error("Invalid meeting notes schema.");
+        }
+      }
+
+      function renderNotes(notes) {
+        state.latestNotes = notes;
+        state.latestEmail = notes.email.trim();
+
+        summaryOutput.classList.remove("empty-state");
+        summaryOutput.textContent = notes.summary.trim() || "No summary was returned.";
+
+        renderList(actionsOutput, notes.actions, "No action items identified.");
+        renderDecisions(notes.decisions);
+
+        emailOutput.classList.remove("empty-state");
+        emailOutput.textContent = state.latestEmail || "No follow-up email was returned.";
+
+        [copyEmailButton, copyAllButton, downloadTxtButton, downloadMarkdownButton].forEach((button) => {
+          button.disabled = !state.latestNotes;
+        });
+      }
+
+      function renderList(container, items, emptyMessage) {
+        container.classList.remove("empty-state-list");
+        container.innerHTML = "";
+
+        const cleanItems = items.map((item) => String(item).trim()).filter(Boolean);
+
+        if (!cleanItems.length) {
+          const item = document.createElement("li");
+          item.textContent = emptyMessage;
+          container.appendChild(item);
+          return;
+        }
+
+        cleanItems.forEach((value) => {
+          const item = document.createElement("li");
+          item.textContent = value;
+          container.appendChild(item);
+        });
+      }
+
+      function renderDecisions(decisions) {
+        const lines = decisions
+          .split(/\r?\n|•|-/)
+          .map((line) => line.trim())
+          .map((line) => line.replace(/^[-*•]\s*/, ""))
+          .filter(Boolean);
+
+        renderList(decisionsOutput, lines, "No important decisions identified.");
+      }
+
+      function loadSample() {
+        transcript.value = sampleTranscript;
+        transcript.focus();
+        autoResizeTranscript();
+        updateCharacterCount();
+        hideError();
+        showToast("Sample transcript loaded");
+      }
+
+      async function pasteTranscript() {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text.trim()) {
+            showToast("Clipboard is empty");
+            return;
+          }
+
+          transcript.value = text;
+          transcript.focus();
+          autoResizeTranscript();
+          updateCharacterCount();
+          showToast("Transcript pasted");
+        } catch {
+          showError("Clipboard permission was blocked. Paste manually with Ctrl+V or Cmd+V.");
+        }
+      }
+
+      function clearTranscript() {
+        transcript.value = "";
+        transcript.focus();
+        autoResizeTranscript();
+        updateCharacterCount();
+        hideError();
+        showToast("Transcript cleared");
+      }
+
+      function handleFileUpload(event) {
+        const file = event.target.files?.[0];
+
+        if (!file) {
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          transcript.value = String(reader.result || "");
+          autoResizeTranscript();
+          updateCharacterCount();
+          showToast(`${file.name} loaded`);
+        };
+        reader.onerror = () => showError("Could not read that transcript file.");
+        reader.readAsText(file);
+        event.target.value = "";
+      }
+
+      function setLoading(isLoading) {
+        loadingPanel.classList.toggle("hidden", !isLoading);
+        generateButton.disabled = isLoading;
+        buttonSpinner.classList.toggle("hidden", !isLoading);
+        generateButtonText.textContent = isLoading ? "Generating..." : "Generate Meeting Notes";
+        document.querySelectorAll("[data-result-card]").forEach((card) => {
+          card.classList.toggle("is-loading", isLoading);
+        });
+      }
+
+      function showError(message) {
+        errorPanel.textContent = message;
+        errorPanel.classList.remove("hidden");
+        showToast("Generation needs attention");
+      }
+
+      function hideError() {
+        errorPanel.textContent = "";
+        errorPanel.classList.add("hidden");
+      }
+
+      async function copyText(text, successMessage, triggerButton) {
+        if (!text) {
+          return;
+        }
+
+        try {
+          await writeToClipboard(text);
+          showToast(successMessage);
+          showCopiedTooltip(triggerButton);
+        } catch {
+          showError("Could not copy to clipboard. Select the text and copy it manually.");
+        }
+      }
+
+      async function writeToClipboard(text) {
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch {
+            // Fall back to the legacy copy command when browser permissions block the Clipboard API.
+          }
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          if (!document.execCommand("copy")) {
+            throw new Error("Copy command failed");
+          }
+        } finally {
+          textarea.remove();
+        }
+      }
+
+      function copySection(targetId, triggerButton) {
+        const target = document.querySelector(`#${targetId}`);
+        const text = target?.innerText || target?.textContent || "";
+        copyText(text.trim(), "Section copied", triggerButton);
+      }
+
+      function copyAllNotes() {
+        copyText(formatNotes("txt"), "All notes copied");
+      }
+
+      function showCopiedTooltip(button) {
+        if (!button) {
+          return;
+        }
+
+        button.dataset.tooltip = "Copied!";
+        button.classList.add("is-copied");
+        clearTimeout(button.copyTooltipTimer);
+        button.copyTooltipTimer = setTimeout(() => {
+          button.dataset.tooltip = "Copy";
+          button.classList.remove("is-copied");
+        }, 1400);
+      }
+
+      function downloadNotes(type) {
+        const content = formatNotes(type);
+        const extension = type === "md" ? "md" : "txt";
+        const mime = type === "md" ? "text/markdown" : "text/plain";
+        const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `meeting-notes.${extension}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(`${extension.toUpperCase()} downloaded`);
+      }
+
+      function formatNotes(type) {
+        if (!state.latestNotes) {
+          return "";
+        }
+
+        const actions = state.latestNotes.actions.length
+          ? state.latestNotes.actions.map((item, index) => `${index + 1}. ${item}`).join("\n")
+          : "No action items identified.";
+
+        if (type === "md") {
+          return `# Meeting Notes\n\n## Summary\n${state.latestNotes.summary}\n\n## Action Items\n${actions}\n\n## Decisions\n${state.latestNotes.decisions || "No important decisions identified."}\n\n## Follow-up Email\n${state.latestNotes.email}`;
+        }
+
+        return `Meeting Notes\n\nSummary\n${state.latestNotes.summary}\n\nAction Items\n${actions}\n\nDecisions\n${state.latestNotes.decisions || "No important decisions identified."}\n\nFollow-up Email\n${state.latestNotes.email}`;
+      }
+
+      function saveRecent(notes, sourceTranscript, model) {
+        const item = {
+          id: Date.now(),
+          title: notes.summary.split(".")[0].slice(0, 72) || "Meeting notes",
+          timestamp: new Date().toLocaleString(),
+          model: model || "Claude",
+          notes,
+          sourceTranscript
+        };
+
+        state.recent = [item, ...state.recent].slice(0, 5);
+        localStorage.setItem("meetingNotesRecent", JSON.stringify(state.recent));
+        renderHistory();
+      }
+
+      function loadRecent() {
+        try {
+          return JSON.parse(localStorage.getItem("meetingNotesRecent") || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function renderHistory() {
+        historyList.innerHTML = "";
+
+        if (!state.recent.length) {
+          const empty = document.createElement("p");
+          empty.className = "muted";
+          empty.textContent = "Generated notes will appear here for quick review.";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        state.recent.forEach((item) => {
+          const button = document.createElement("button");
+          button.className = "history-item";
+          button.type = "button";
+          button.innerHTML = `<strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.timestamp)} • ${escapeHtml(item.model)}</span>`;
+          button.addEventListener("click", () => {
+            transcript.value = item.sourceTranscript || "";
+            autoResizeTranscript();
+            updateCharacterCount();
+            renderNotes(item.notes);
+            showToast("Recent notes restored");
+          });
+          historyList.appendChild(button);
+        });
+      }
+
+      function autoResizeTranscript() {
+        transcript.style.height = "auto";
+        transcript.style.height = `${Math.max(260, transcript.scrollHeight)}px`;
+      }
+
+      function updateCharacterCount() {
+        const count = transcript.value.length;
+        characterCounter.textContent = `${count.toLocaleString()} character${count === 1 ? "" : "s"}`;
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        toastRegion.appendChild(toast);
+        setTimeout(() => toast.classList.add("is-leaving"), 2400);
+        setTimeout(() => toast.remove(), 2900);
+      }
+
+      function initTheme() {
+        const savedTheme = localStorage.getItem("meetingNotesTheme") || "dark";
+        applyTheme(savedTheme);
+      }
+
+      function toggleTheme() {
+        const nextTheme = document.body.classList.contains("theme-dark") ? "light" : "dark";
+        applyTheme(nextTheme);
+        localStorage.setItem("meetingNotesTheme", nextTheme);
+        showToast(`${nextTheme === "dark" ? "Dark" : "Light"} mode enabled`);
+      }
+
+      function applyTheme(theme) {
+        const nextTheme = theme === "light" ? "light" : "dark";
+        document.body.classList.toggle("theme-light", nextTheme === "light");
+        document.body.classList.toggle("theme-dark", nextTheme === "dark");
+        themeIcon.innerHTML = themeIcons[nextTheme];
+        themeToggle.setAttribute("aria-label", `Switch to ${nextTheme === "dark" ? "light" : "dark"} mode`);
+        themeToggle.title = `Switch to ${nextTheme === "dark" ? "light" : "dark"} mode`;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+    </script>
+  </body>
+</html>

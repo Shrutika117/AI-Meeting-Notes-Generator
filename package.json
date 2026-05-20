@@ -1,0 +1,21 @@
+{
+  "name": "ai-meeting-notes-generator",
+  "version": "1.0.0",
+  "description": "A single-page AI meeting notes generator using Anthropic Claude through a safe backend proxy.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "keywords": [
+    "meeting-notes",
+    "anthropic",
+    "claude",
+    "bmad"
+  ],
+  "author": "Shrutika Nalgune",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

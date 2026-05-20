@@ -1,0 +1,6 @@
+.env
+node_modules
+*.log
+_bmad
+_bmad-output
+.agents
